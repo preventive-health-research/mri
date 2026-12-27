@@ -60,6 +60,7 @@ fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:650;margin-bottom
 .end label{font-weight:650;display:block;margin-bottom:6px;text-align:left}
 .end input{width:100%;font:inherit;padding:14px;border:1.5px solid #9FB0B8;border-radius:12px;color:var(--ink);background:#fff}
 .end input:focus{outline:2px solid var(--lagoon);outline-offset:1px}.end .go{margin-top:10px}
+.skip{display:block;width:100%;background:#fff;color:var(--lagoon);border:1.5px solid var(--lagoon);border-radius:12px;padding:14px;font-weight:650;margin-top:10px}.skip:disabled{opacity:.4}
 .end .err{text-align:left}.err{color:#A3341F;font-size:15px;margin:6px 0 0}.err:empty{display:none}.fine{font-size:15px;color:var(--slate)}.end .fine{margin:14px 0 0}.okk{font-weight:650;color:var(--lagoon)}
 footer{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--dune);padding:8px 20px calc(8px + env(safe-area-inset-bottom))}
 footer div{max-width:580px;margin:0 auto}
@@ -191,19 +192,21 @@ async function thanks(sv){
   m.innerHTML=head("Thank you, that is all")+`<form id="nf" class="end" novalidate><p class="sub by">This study was made by</p><img src="nualia-logo.svg" alt="Nualia">
    <p>We are preparing a longevity clinic built around yearly MRI scans. If you would like to know when it opens, leave your email.</p>
    <label for="em">Your email (optional)</label><input id="em" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com"><p class="err" role="alert"></p>
-   <button class="go">Send</button>
-   <p class="fine">You can send without an email. If you leave one, we use it only for news about Nualia, and you can unsubscribe at any time. It is kept apart from your answers.</p></form>`; scrollTo(0,0);
-  let stored=false, mailed=false; const er=$(".err"), b=$(".go");
-  $("#nf").onsubmit=async e=>{e.preventDefault(); const v=$("#em").value.trim();
-    if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){er.textContent="Please check your email address, or leave it empty.";$("#em").focus();return;}
-    er.textContent="";b.disabled=true;b.textContent="Sending…";
+   <button class="go" id="sub">Submit</button><button type="button" class="skip" id="skp">Skip</button>
+   <p class="fine">We use your email only for news about Nualia, and you can unsubscribe at any time. It is kept apart from your answers.</p></form>`; scrollTo(0,0);
+  let stored=false, mailed=false; const er=$(".err"), b=$("#sub"), k=$("#skp");
+  const send=async v=>{
+    if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v)){er.textContent="Please check your email address, or press Skip.";$("#em").focus();return;}
+    const w=v?b:k, was=v?"Submit":"Skip"; er.textContent="";b.disabled=k.disabled=true;w.textContent="One moment…";
     stored=stored||await sv||await save()||await save();
     if(v&&!mailed) mailed=Q.get("nosave")==="1"?true:await fetch(ENDPOINT,{method:"POST",redirect:"follow",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"news",email:v,test:D.test})}).then(r=>r.json()).then(j=>!!j.ok&&j.news===1).catch(()=>false);
-    if(!stored||(v&&!mailed)){b.disabled=false;b.textContent="Try again";er.textContent=stored?"Your answers are saved, but not your email. Please try again.":"We could not send your answers. Please check your connection and try again.";return;}
+    if(!stored||(v&&!mailed)){b.disabled=k.disabled=false;w.textContent=was;er.textContent=stored?"Your answers are saved, but not your email. Please try again, or press Skip.":"We could not send your answers. Please check your connection and try again.";return;}
     document.getElementById("st").textContent="Done";document.getElementById("tl").textContent="";
-    m.innerHTML=head("Sent, thank you")+`<p id="sv">${v?"Your answers are saved, and we will write to you when there is news.":"Your answers are saved."}</p>
+    m.innerHTML=head("Thank you")+`<p id="sv">${v?"Your answers are saved, and we will write to you when there is news.":"Your answers are saved."}</p>
      <div class="end"><img src="nualia-logo.svg" alt="Nualia"><p>Want to know more about us?</p><a class="go" href="https://www.nualia.health" target="_blank" rel="noopener">Visit www.nualia.health</a></div>
      <p class="fine">Good to know: a scan does not find everything, and it does not replace the checks your doctor recommends, such as a colonoscopy or a mammogram.</p>`; scrollTo(0,0); $("h1").focus({preventScroll:true});};
+  $("#nf").onsubmit=e=>{e.preventDefault(); const v=$("#em").value.trim(); if(!v){er.textContent="Please type your email, or press Skip.";$("#em").focus();return;} send(v);};
+  k.onclick=()=>send("");
 }
 m.innerHTML=head("A 4-minute study about full-body MRI")+`<p>A few taps and three short films. We want to know what people think of these scans, and what they would pay.</p>
  <p class="sub">For adults (18 and over). Anonymous: we do not ask your name. We note your country and city from your internet connection, but not your IP address. Your answers are saved as you go.</p><button class="go">Start</button>`;
