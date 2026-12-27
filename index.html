@@ -41,6 +41,9 @@ a.go{text-align:center;text-decoration:none}
 .card .p small{display:block;font-weight:400;font-size:15px;color:var(--slate);line-height:1.2}
 .card .m{color:var(--slate);font-size:16px;margin-top:2px}
 .card ul{margin:5px 0 0;padding-left:18px;font-size:16px;line-height:1.4}
+.newp{display:inline-block;margin:0 0 10px;padding:7px 14px;border-radius:99px;background:#C6E7EF;color:#085E7E;font-size:15px;font-weight:700}
+.nw{display:block;font-size:12px;font-weight:700;color:#085E7E}
+.card .p.old{color:#5E6A75}
 .film{position:fixed;inset:0;z-index:5;background:var(--plaster);display:flex;flex-direction:column}
 .film .top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:env(safe-area-inset-top) 14px 0}
 .film h1{margin:0;font-size:clamp(14px,4vw,19px);line-height:1.3}
@@ -76,7 +79,7 @@ footer div{max-width:580px;margin:0 auto}
 <footer id="f" hidden><div class="lab"><span id="st"></span><span id="tl"></span></div><div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div></footer>
 <script>
 /* phones keep an old copy of the page for a while: ask for the current version and reload once if this one is older */
-const BUILD="14";
+const BUILD="15";
 fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); const u=new URL(location.href);
   if(/^\d+$/.test(t)&&t!==BUILD&&u.searchParams.get("b")!==t&&(typeof i==="undefined"||i<0||!D.step)){u.searchParams.set("b",t);location.replace(u);}}).catch(()=>{});
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxblM8SLV94tmlffHjZpKnWxhgGM8p4YU2R4CYk93kYhysCfvCY9_KJLKyA3y7FYpyq/exec";
@@ -87,7 +90,7 @@ const QUICK=1999, STANDARD=7000;
 const force=+Q.get("level");
 const arm=(force>=1&&force<=4)?force-1:Math.floor(Math.random()*4);
 const D={sid:(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now().toString(36)),
-  v:9,test:(LOCAL||Q.get("test")==="1")?1:0,src:(Q.get("src")||"").slice(0,40),level:arm+1,
+  v:10,test:(LOCAL||Q.get("test")==="1")?1:0,src:(Q.get("src")||"").slice(0,40),level:arm+1,
   price_scan:LEVELS[arm][0],price_sub:LEVELS[arm][1],mobile:/Mobi|Android/i.test(navigator.userAgent)?1:0,done:0};
 const t0=Date.now(); let seq=0;
 const m=document.getElementById("m"), $=s=>m.querySelector(s), aed=n=>"AED "+n.toLocaleString("en-US");
@@ -117,10 +120,10 @@ const S=[
  {id:"max_standard",s:9,d:()=>price("What is the most you would pay for a full‑body MRI?","One scan, like the one in the film.","max_standard")},
  {id:"film2",s:46,d:()=>film("Now, a different kind of scan","scan","film2_s",45,"subscription")},
  {id:"max_scan",s:8,d:()=>price("What is the most you would pay for this scan?","One full-body scan with a close-up of each key organ.","max_scan")},
- {id:"film3",s:29,d:()=>film("The same scan, as a yearly subscription","subscription","film3_s",27.5)},
- {id:"max_sub",s:10,d:()=>price("What is the most you would pay per year for the subscription?","The scan you have just seen, every year, compared with all your previous years. Plus a blood test every year and one DNA test.","max_sub")},
+ {id:"film3",s:57,d:()=>film("The same scan every year, compared with your own","subscription","film3_s",55)},
+ {id:"max_sub",s:10,d:()=>price("What is the most you would pay per year for the subscription?","The scan you have just seen, every year, compared with your own previous scans, so small changes can be found earlier. One team follows you. Plus a blood test every year and one DNA test.","max_sub")},
  {id:"choice",s:20,d:()=>cards("Which one would you choose?","",arm,"choice")},
- {id:"choice2",s:8,skip:()=>next2()===null,d:()=>{const l=next2();D.level2=l+1;cards("Two prices changed. What would you choose now?","",l,"choice2");}},
+ {id:"choice2",s:8,skip:()=>next2()===null,d:()=>{const l=next2();D.level2=l+1;cards("What would you choose now?","",l,"choice2");}},
  {id:"book",s:6,skip:()=>D.choice==="none",d:()=>choice("Would you book it in the next month?","You first chose: "+NAME[D.choice]+", "+both(PR(D.choice,arm))+(D.choice==="sub"?" per year.":"."),[["yes","Yes"],["maybe","Maybe"],["no","No"]],"book")},
  {id:"renew",s:5,skip:()=>D.choice!=="sub",d:()=>choice("After the first year, would you renew?","The yearly subscription, at the same price.",[["yes","Yes"],["maybe","Maybe"],["no","No"]],"renew")},
  {id:"about",s:12,d:about}
@@ -171,20 +174,21 @@ function knows(){
 }
 function film(h,name,key,len,nxt){
   const v=innerHeight>innerWidth;
-  m.innerHTML=`<div class="film ${v?"v":"h"}"><div class="top">${head(h)}<button class="link" hidden>Skip</button></div><div class="box"><video playsinline preload="auto" src="films/${name}_${v?"9x16":"16x9"}.mp4?v=9"></video><button class="play" hidden>▶&nbsp; Play film</button><button class="go" hidden disabled>Continue</button></div><div class="fb"><div class="fbar"><i style="width:${i/S.length*100}%"></i></div></div></div>`;
+  m.innerHTML=`<div class="film ${v?"v":"h"}"><div class="top">${head(h)}<button class="link" hidden>Skip</button></div><div class="box"><video playsinline preload="auto" src="films/${name}_${v?"9x16":"16x9"}.mp4?v=13"></video><button class="play" hidden>▶&nbsp; Play film</button><button class="go" hidden disabled>Continue</button></div><div class="fb"><div class="fbar"><i style="width:${i/S.length*100}%"></i></div></div></div>`;
   const vd=$("video"), pl=$(".play"), go=$(".go"), sk=$(".link"); let max=0; const me=S[i].id;
   const play=()=>vd.play().then(()=>pl.hidden=true).catch(()=>pl.hidden=false);
   pl.onclick=play; vd.onclick=()=>vd.paused?play():(vd.pause(),pl.hidden=false);
   vd.ontimeupdate=()=>{$(".fbar i").style.width=(i+Math.min(1,vd.currentTime/len))/S.length*100+"%"; max=Math.max(max,vd.currentTime); if(max>8) sk.hidden=go.disabled===false; if(max>=len-1.5){go.disabled=false;sk.hidden=true;}};
   vd.onended=()=>{go.disabled=false;sk.hidden=true;max=Math.max(max,vd.duration||0);setTimeout(()=>{if(S[i]&&S[i].id===me)go.click();},500);}; vd.onerror=()=>{go.hidden=go.disabled=false;pl.hidden=true;};
   go.onclick=sk.onclick=()=>{D[key]=Math.round(max);vd.pause();fwd();};
-  play(); if(nxt){const l=document.createElement("link");l.rel="prefetch";l.href=`films/${nxt}_${v?"9x16":"16x9"}.mp4?v=9`;document.head.append(l);}
+  play(); if(nxt){const l=document.createElement("link");l.rel="prefetch";l.href=`films/${nxt}_${v?"9x16":"16x9"}.mp4?v=13`;document.head.append(l);}
 }
 function cards(h,sub,l,key){
   const o=[["quick","45 min. A basic look at the whole body",[]],["standard","60 min. One general look, head to thighs",[]],
    ["scan","65 min for men (from 45), up to 80 min for women (from 40). Full body, plus a close-up of each key organ",[]],
-   ["sub","The same scan, renewed every year",["Compared with all your previous years","Blood test every year: cholesterol, sugar, liver, kidneys","DNA test once: inherited cancer risks"]]];
-  m.innerHTML=head(h,sub)+o.map(([k,min,li])=>`<button class="card" data-v="${k}"><span class="t"><b>${NAME[k]}</b><span class="p">${aed(PR(k,l))}<small>(${eur(PR(k,l))})${k==="sub"?" per year":""}</small></span></span><div class="m">${min}</div>${li.length?`<ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</button>`).join("")+
+   ["sub","The same scan, renewed every year",["Compared with your own previous scans: what is new, what has grown, what is stable","Blood test every year: cholesterol, sugar, liver, kidneys, thyroid, iron, and prostate (PSA) for men from 45","DNA test once: inherited cancer risks"]]];
+  const n2=key==="choice2",ch=k=>n2&&PR(k,l)!==PR(k,arm);
+  m.innerHTML=(n2?`<div class="newp">Same scans, different prices</div>`:"")+head(h,sub)+o.map(([k,min,li])=>`<button class="card" data-v="${k}"><span class="t"><b>${NAME[k]}</b><span class="p${n2&&!ch(k)?" old":""}">${ch(k)?`<span class="nw">New price</span>`:""}${aed(PR(k,l))}<small>(${eur(PR(k,l))})${k==="sub"?" per year":""}</small></span></span><div class="m">${min}</div>${li.length?`<ul>${li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</button>`).join("")+
    `<button class="card" data-v="none"><b>None of these</b></button>`; tap(".card",key);
 }
 function about(){
