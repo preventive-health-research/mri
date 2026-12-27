@@ -75,6 +75,10 @@ footer div{max-width:580px;margin:0 auto}
 <main id="m"></main>
 <footer id="f" hidden><div class="lab"><span id="st"></span><span id="tl"></span></div><div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div></footer>
 <script>
+/* phones keep an old copy of the page for a while: ask for the current version and reload once if this one is older */
+const BUILD="11";
+fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); const u=new URL(location.href);
+  if(/^\d+$/.test(t)&&t!==BUILD&&u.searchParams.get("b")!==t&&(typeof i==="undefined"||i<0||!D.step)){u.searchParams.set("b",t);location.replace(u);}}).catch(()=>{});
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxblM8SLV94tmlffHjZpKnWxhgGM8p4YU2R4CYk93kYhysCfvCY9_KJLKyA3y7FYpyq/exec";
 const Q=new URLSearchParams(location.search), LOCAL=location.protocol==="file:"||/^(localhost|127\.)/.test(location.hostname);
 /* our scan, subscription per year (AED) */
