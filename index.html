@@ -19,9 +19,9 @@ main{max-width:620px;margin:0 auto;padding:28px 20px 120px}
 h1{font-size:25px;line-height:1.28;margin:0 0 8px;font-weight:650;color:var(--deep);text-wrap:balance}
 h1:focus{outline:none}
 h1:not(:has(+.sub)){margin-bottom:18px}p{margin:0 0 14px}.sub{color:var(--slate);font-size:17px;margin-bottom:20px}
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .opt{display:flex;align-items:center;gap:12px;letter-spacing:-.005em;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--dune);border-radius:12px;padding:12px 14px;margin:0 0 9px;min-height:50px;line-height:1.35}
-.opt:hover{border-color:var(--lagoon)}
+.mv .opt:hover{border-color:var(--lagoon)}
 .sel{border-color:var(--lagoon)!important;background:#E9F5F8!important;box-shadow:0 0 0 1px var(--lagoon)}
 .tick{flex:0 0 22px;height:22px;border:1.5px solid #9FB0B8;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:15px;line-height:1}
 .sel .tick{background:var(--lagoon);border-color:var(--lagoon)}
@@ -34,7 +34,7 @@ a.go{text-align:center;text-decoration:none}
 .grid .opt{margin:0;flex-direction:column;gap:0;line-height:1.3;justify-content:center;text-align:center;font-weight:600;padding:9px 6px;font-variant-numeric:tabular-nums}
 .grid .wide{grid-column:1/-1;font-weight:400}
 .card{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--dune);border-radius:14px;padding:12px 15px;margin:0 0 9px}
-.card:hover{border-color:var(--lagoon)}
+.mv .card:hover{border-color:var(--lagoon)}
 .card .t{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
 .card b{font-size:18px;color:var(--deep);line-height:1.3}
 .card .p{white-space:nowrap;text-align:right;font-weight:700;color:var(--lagoon);font-size:18px;font-variant-numeric:tabular-nums}
@@ -76,7 +76,7 @@ footer div{max-width:580px;margin:0 auto}
 <footer id="f" hidden><div class="lab"><span id="st"></span><span id="tl"></span></div><div class="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100"><i id="pb"></i></div></footer>
 <script>
 /* phones keep an old copy of the page for a while: ask for the current version and reload once if this one is older */
-const BUILD="11";
+const BUILD="12";
 fetch("version.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim(); const u=new URL(location.href);
   if(/^\d+$/.test(t)&&t!==BUILD&&u.searchParams.get("b")!==t&&(typeof i==="undefined"||i<0||!D.step)){u.searchParams.set("b",t);location.replace(u);}}).catch(()=>{});
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxblM8SLV94tmlffHjZpKnWxhgGM8p4YU2R4CYk93kYhysCfvCY9_KJLKyA3y7FYpyq/exec";
@@ -130,10 +130,14 @@ const PR=(k,l)=>k==="quick"?QUICK:k==="standard"?STANDARD:LEVELS[l][k==="sub"?1:
 /* chose ours: one level up. Did not: one level down. No level left: no second card */
 function next2(){const l=(D.choice==="scan"||D.choice==="sub")?arm+1:arm-1;return l<0||l>3?null:l;}
 
-let i=-1;
+let i=-1, shown=0;
+/* nothing may look chosen when a screen opens: the highlight needs a real mouse move, and the tail of a double tap is ignored */
+let mx=null,my=null;
+addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&mx!==null&&(Math.abs(e.screenX-mx)+Math.abs(e.screenY-my)>3)) document.body.classList.add("mv"); mx=e.screenX;my=e.screenY;});
+document.addEventListener("click",e=>{if(e.isTrusted&&Date.now()-shown<250){e.stopPropagation();e.preventDefault();}},true);
 function head(h,sub){return `<h1 tabindex="-1">${esc(h)}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:""}`;}
 function show(n){
-  i=n; const x=S[i]; D.step=x.id; x.d();
+  i=n; const x=S[i]; D.step=x.id; shown=Date.now(); document.body.classList.remove("mv"); x.d();
   if(x.back) m.insertAdjacentHTML("beforeend",`<button class="link" id="bk">Back</button>`),$("#bk").onclick=()=>show(i-1);
   scrollTo(0,0); const h=$("h1"); if(h) h.focus({preventScroll:true});
   document.getElementById("f").hidden=false;
